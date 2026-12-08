@@ -70,7 +70,9 @@ create table public.car_photos (
 comment on table public.car_photos is 'Кадры лота: файлы car-photos/<path>-400.webp и <path>-1080.webp; position 0 — обложка';
 
 -- ── updated_at ─────────────────────────────────────────────────────────────────────────────────────────
-create function public.touch_updated_at() returns trigger
+-- Общая с другими приложениями песочницы (все демо — в одном проекте Supabase, схема public): у всех ОДИНАКОВОЕ
+-- тело, поэтому «or replace» — приложения ставятся в любом порядке. При выезде приложения не удалять.
+create or replace function public.touch_updated_at() returns trigger
 language plpgsql
 set search_path = ''
 as $$

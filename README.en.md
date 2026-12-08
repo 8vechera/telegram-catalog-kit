@@ -6,6 +6,8 @@ The same code also runs as a regular website.
 **Demo:** https://8vechera.github.io/foxcars-demo/. A catalog of cars from US insurance auctions,
 50 lots from a live database.
 
+**Contact:** Telegram [@nemartynovv](https://t.me/nemartynovv).
+
 [Русская версия](README.md)
 
 > **Spec work.** Built on my own initiative from the public Telegram channel of FoxCars, to show what their

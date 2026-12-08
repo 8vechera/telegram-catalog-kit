@@ -6,6 +6,8 @@
 **Демо:** https://8vechera.github.io/foxcars-demo/. Каталог машин со страховых аукционов США, 50 лотов
 из живой базы.
 
+**Связь:** Telegram [@nemartynovv](https://t.me/nemartynovv).
+
 [English version](README.en.md)
 
 > **Спекулятивная работа.** Сделана по собственной инициативе на данных публичного Telegram-канала FoxCars,
