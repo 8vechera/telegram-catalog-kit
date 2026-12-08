@@ -35,14 +35,11 @@ The same code also runs as a regular website.
 
 ## How it is built
 
-```
-packages/core       domain-free core: Telegram WebApp, config-driven filters with honest facet counts,
-                    URL state, components (bottom sheets, gallery, chips), Supabase data without the SDK,
-                    i18n, shared Vite config
-apps/foxcars        the app: filter config, car card and page, logo and splash, bot
-apps/foxcars/tools  Python import: channel post → template parser → body type from VIN (NHTSA vPIC)
-                    → WebP photos at 400/1080 → Supabase
-```
+| Folder | What is inside |
+|---|---|
+| [`packages/core`](packages/core/README.md) | Domain-free core: Telegram WebApp, config-driven filters with honest facet counts, URL state, components (bottom sheets, gallery, chips), Supabase data without the SDK, i18n, shared Vite config |
+| [`apps/foxcars`](apps/foxcars) | The app: filter config, car card and page, logo and splash, bot |
+| [`apps/foxcars/tools`](apps/foxcars/tools/README.md) | Python import: channel post → template parser → body type from VIN (NHTSA vPIC) → WebP photos at 400/1080 → Supabase |
 
 - **Database:** Supabase (Postgres, Storage). RLS on every table; anonymous users read published lots only.
   The frontend gets the publishable key only, and the secret key stays on the machine that runs the import.
