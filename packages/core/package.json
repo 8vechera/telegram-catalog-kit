@@ -1,0 +1,26 @@
+{
+  "name": "@catalog-kit/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Общее ядро каталогов: Telegram Mini App, фильтры/фасеты по конфигу, URL-состояние, данные (память, Supabase), языки, базовые компоненты, токены темы и конфиг Vite",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
+    "./data": "./src/data/index.ts",
+    "./supabase": "./src/data/supabase.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./testing": "./src/testing.ts",
+    "./vite": "./vite/index.ts",
+    "./theme.css": "./src/styles/theme.css"
+  },
+  "peerDependencies": {
+    "i18next": "^27.0.0",
+    "react": "^19.3.0",
+    "react-i18next": "^18.0.0",
+    "zod": "^4.6.0"
+  }
+}

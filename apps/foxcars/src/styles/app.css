@@ -1,0 +1,71 @@
+@import 'tailwindcss' source(none);
+@import '@catalog-kit/core/theme.css';
+
+/* Где Tailwind ищет классы: код приложения, ядро и index.html (выгрузку _import не сканируем) */
+@source '../';
+@source '../../index.html';
+@source '../../../../packages/core/src';
+
+/*
+ * Бренд FoxCars (сайт foxcars.us): оранжевый #FF9000 — акцент (цена, CTA, активные чипы).
+ * Внутри Telegram фон/текст берутся из themeParams, бренд остаётся только акцентом.
+ * Текст на светлом фоне — тёмный оттенок бренда (#B45309, контраст 5:1), иначе #FF9000 на белом
+ * не проходит WCAG.
+ */
+:root {
+  --brand: #ff9000;
+  --brand-ink: #b45309;
+  --brand-contrast: #1c1206;
+  --c-link: #b45309;
+  --font-display-family: 'Roboto Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  /* рамка фокуса и поля в фокусе — нейтральная, не оранжевая (решено на ревью 02.12) */
+  --c-focus: color-mix(in srgb, var(--c-text) 55%, var(--c-page));
+}
+
+:root[data-theme='dark'] {
+  --brand-ink: #ff9a3d;
+  --c-link: #ffb347;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --brand-ink: #ff9a3d;
+    --c-link: #ffb347;
+  }
+}
+
+/*
+ * Шапка — ядро (react/AppHeader + `.app-header*` в theme.css): строка 56 px, логотип 44 px по центру; Telegram во весь
+ * экран — под строкой состояния, строка шапки = полоса кнопок Telegram «Закрыть» / «⋯», логотип между ними.
+ */
+
+/* Логотип (src/logo/logo.ts): колесо крутится вокруг своего центра */
+.fcl-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Цвета логотипа: светлая тема — «тёмный хром» (в тёмной — запасные значения из logo.ts: светлый хром) */
+.fc-logo {
+  --fcl-c1: #56606d;
+  --fcl-c2: #2b323c;
+  --fcl-c3: #0c1016;
+  --fcl-c4: #343c47;
+  --fcl-cars: #0f172a;
+}
+:root[data-theme='dark'] .fc-logo {
+  --fcl-c1: #fff;
+  --fcl-c2: #e3e6ea;
+  --fcl-c3: #8e96a1;
+  --fcl-c4: #c9ced5;
+  --fcl-cars: #f1f3f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fc-logo {
+    --fcl-c1: #fff;
+    --fcl-c2: #e3e6ea;
+    --fcl-c3: #8e96a1;
+    --fcl-c4: #c9ced5;
+    --fcl-cars: #f1f3f6;
+  }
+}

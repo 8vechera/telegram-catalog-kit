@@ -1,0 +1,38 @@
+{
+  "name": "@catalog-kit/foxcars",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FoxCars: каталог лотов аукционов США — Telegram Mini App + сайт",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:local": "vite build --mode localdata",
+    "preview": "vite preview",
+    "preview:local": "vite preview --mode localdata",
+    "test:e2e": "playwright test",
+    "gen:schema": "node scripts/gen-schema.ts",
+    "deploy:demo": "node scripts/deploy-demo.ts",
+    "deploy:bot": "node scripts/deploy-bot.ts"
+  },
+  "dependencies": {
+    "@catalog-kit/core": "*",
+    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-router": "1.170.46",
+    "i18next": "27.2.10",
+    "lucide-react": "1.84.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.0"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- метки в двойных фигурных скобках — язык и строки словаря: vite/html-i18n.ts (язык — src/i18n/locale.ts) -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- демо (spec work, не сайт FoxCars) закрыто от поисковиков -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050914" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="{{t:app.description}}" />
+    <title>{{t:app.docTitle}}</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- Telegram SDK — только в Telegram (tgWebAppData в hash или в sessionStorage SDK); main.tsx ждёт __tgSdk.
+         Telegram.WebApp уже есть (эмулятор в dev) — настоящий SDK не грузим. -->
+    <script>
+      (function () {
+        if (window.Telegram && window.Telegram.WebApp) return;
+        var tg = /[#&]tgWebAppData=/.test(location.hash);
+        try {
+          tg = tg || (sessionStorage.getItem('__telegram__initParams') || '').indexOf('"tgWebAppData"') !== -1;
+        } catch (e) {}
+        if (!tg) return;
+        window.__tgSdk = new Promise(function (resolve) {
+          var s = document.createElement('script');
+          s.src = 'https://telegram.org/js/telegram-web-app.js';
+          s.onload = s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+      })();
+    </script>
+    <!-- Roboto Condensed (цены) — после загрузки страницы: не отнимает канал у первого экрана. Логотип — контурами (src/logo) -->
+    <script>
+      addEventListener('load', function () {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700&display=swap';
+        document.head.appendChild(l);
+      });
+    </script>
+  </head>
+  <body>
+    <!-- заставка (vite/splash.ts): видна с первого кадра, уходит, когда пришли лоты -->
+    <!--fc-splash-->
+    <div id="root"></div>
+    <noscript>{{t:app.noscript}}</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

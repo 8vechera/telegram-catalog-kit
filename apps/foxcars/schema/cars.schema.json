@@ -1,0 +1,519 @@
+{
+  "$id": "https://catalog-kit.local/foxcars/cars.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d))|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_post": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "to_post": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "channel",
+        "from_post",
+        "to_post"
+      ],
+      "additionalProperties": false
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "post_id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "post_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^fc-\\d+$"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "post_id": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d))|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$"
+              },
+              "edit_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d))|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "post_id",
+              "date",
+              "edit_date",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "первая строка поста как есть"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ВЕРХНИЙ регистр как в постах: TOYOTA, MERCEDES-BENZ, LAND ROVER"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "заголовок минус год, марка и комплектация: CAMRY, ATLAS CROSS SPORT"
+          },
+          "trim": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sedan",
+                "hatchback",
+                "wagon",
+                "crossover",
+                "offroad",
+                "coupe",
+                "convertible",
+                "pickup",
+                "minivan",
+                "van",
+                "other"
+              ]
+            },
+            "description": "типы кузова по первым 11 знакам VIN (NHTSA vPIC) — единственное поле не из текста поста; обычно один, Grand Cherokee — кроссовер и внедорожник; [] — неизвестно"
+          },
+          "price_usd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Buy Now, целые доллары"
+          },
+          "mileage_mi": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mileage_actual": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "engine_l": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "turbo": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "power_hp": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gasoline",
+                  "diesel",
+                  "hybrid",
+                  "plugin_hybrid",
+                  "electric",
+                  "flex",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transmission": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "automatic",
+                  "manual",
+                  "cvt",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awd",
+                  "4wd",
+                  "fwd",
+                  "rwd"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_drive": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "runs_drives",
+                  "starts",
+                  "no_start",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_drive_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keys": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "airbags_deployed": {
+            "description": "true — сработали, false — целы",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "damage": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "части через запятую, по-русски как в посте"
+          },
+          "title_type": {
+            "description": "SALVAGE, CLEAR, MV-907A, …",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seller": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "штат по-русски как в посте",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "auction_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM-DD; «аукцион прошёл» считает фронт"
+          },
+          "vin_masked": {
+            "description": "частичный VIN со звёздочками — не уникален",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "media": {
+            "type": "object",
+            "properties": {
+              "video": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_\\-./]+$",
+                        "description": "путь относительно _import/: videos/<post_id>.mp4"
+                      },
+                      "duration_s": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "w": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "h": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "size_bytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "duration_s",
+                      "w",
+                      "h",
+                      "size_bytes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "photos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "position": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "0 = обложка"
+                    },
+                    "src": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_\\-./]+$",
+                      "description": "photos/<post_id>/NN без суффикса; файлы NN-400.webp и NN-1080.webp"
+                    },
+                    "w": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "h": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "position",
+                    "src",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "video",
+              "photos"
+            ],
+            "additionalProperties": false
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "raw_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "title",
+          "year",
+          "make",
+          "model",
+          "trim",
+          "body",
+          "price_usd",
+          "mileage_mi",
+          "mileage_actual",
+          "engine_l",
+          "turbo",
+          "power_hp",
+          "fuel",
+          "transmission",
+          "drive",
+          "run_drive",
+          "run_drive_text",
+          "keys",
+          "airbags_deployed",
+          "damage",
+          "title_type",
+          "title_state",
+          "title_note",
+          "seller",
+          "state",
+          "state_code",
+          "auction_date",
+          "vin_masked",
+          "media",
+          "flags",
+          "raw_text"
+        ],
+        "additionalProperties": false,
+        "title": "Car",
+        "description": "Лот FoxCars (один пост канала = один лот)"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "source",
+    "skipped",
+    "cars"
+  ],
+  "additionalProperties": false,
+  "title": "FoxCars cars.json",
+  "description": "Результат разбора канала FoxCars (DATA-CONTRACT.md)"
+}

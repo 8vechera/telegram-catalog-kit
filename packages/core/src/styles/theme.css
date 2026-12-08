@@ -1,0 +1,197 @@
+/*
+ * Токены темы ядра каталогов.
+ *
+ * Слои (сверху вниз по приоритету):
+ *   1. Telegram: tg.ts → applyThemeParams() пишет --c-* inline-стилями в :root из themeParams;
+ *   2. data-theme="dark|light" на <html> (ставит tg.ts в Telegram);
+ *   3. prefers-color-scheme — обычный браузер.
+ * Бренд приложения (--brand*) задаёт само приложение поверх этих значений; Telegram его не трогает.
+ *
+ * Подключение в приложении (Tailwind 4):
+ *   @import "tailwindcss" source(none);
+ *   @import "@catalog-kit/core/theme.css";
+ *   @source "<путь до packages/core/src>";
+ */
+
+:root {
+  color-scheme: light;
+  --c-page: #f1f5f9;
+  --c-surface: #ffffff;
+  --c-header: #ffffff;
+  --c-text: #0f172a;
+  --c-hint: #64748b;
+  --c-link: #2563eb;
+  --c-button: #2563eb;
+  --c-button-text: #ffffff;
+  --c-separator: #e2e8f0;
+  --c-danger: #dc2626;
+
+  --brand: #f97316;
+  --brand-ink: #c2410c;
+  --brand-contrast: #1c1206;
+  /* рамка фокуса и рамка поля в фокусе (по умолчанию — бренд; приложение может сделать нейтральной) */
+  --c-focus: var(--brand);
+
+  --c-ok-bg: #dcfce7;
+  --c-ok-text: #166534;
+  --c-warn-bg: #ffedd5;
+  --c-warn-text: #9a3412;
+
+  /* производные — пересчитываются от текущих --c-* (в том числе из Telegram) */
+  --c-field: color-mix(in srgb, var(--c-text) 6%, var(--c-surface));
+  --c-field-strong: color-mix(in srgb, var(--c-text) 12%, var(--c-surface));
+  --c-skeleton: color-mix(in srgb, var(--c-text) 9%, var(--c-surface));
+  --c-overlay: rgb(2 6 23 / 0.55);
+  --c-neutral-bg: color-mix(in srgb, var(--c-text) 8%, var(--c-surface));
+  --c-neutral-text: color-mix(in srgb, var(--c-text) 80%, var(--c-surface));
+
+  --font-display-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 14px;
+
+  /* Безопасные отступы (вырез, строка состояния, полоска «домой»): браузер отдаёт env(), Telegram во весь
+     экран — свои (--tg-safe-area-inset-*, ставит telegram-web-app.js; env() там бывает 0) */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+  /* Telegram во весь экран: полоса его кнопок «Закрыть» / «⋯» поверх приложения (под строкой состояния) */
+  --tg-controls: var(--tg-content-safe-area-inset-top, 0px);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-page: #050914;
+  --c-surface: #12151f;
+  --c-header: #0b1324;
+  --c-text: #e2e8f0;
+  --c-hint: #94a3b8;
+  --c-link: #60a5fa;
+  --c-button: #3b82f6;
+  --c-button-text: #ffffff;
+  --c-separator: #1e293b;
+  --c-danger: #f87171;
+  --c-ok-bg: #0f2e1c;
+  --c-ok-text: #86efac;
+  --c-warn-bg: #3a1d06;
+  --c-warn-text: #fdba74;
+  --c-overlay: rgb(0 0 0 / 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --c-page: #050914;
+    --c-surface: #12151f;
+    --c-header: #0b1324;
+    --c-text: #e2e8f0;
+    --c-hint: #94a3b8;
+    --c-link: #60a5fa;
+    --c-button: #3b82f6;
+    --c-button-text: #ffffff;
+    --c-separator: #1e293b;
+    --c-danger: #f87171;
+    --c-ok-bg: #0f2e1c;
+    --c-ok-text: #86efac;
+    --c-warn-bg: #3a1d06;
+    --c-warn-text: #fdba74;
+    --c-overlay: rgb(0 0 0 / 0.65);
+  }
+}
+
+/* Утилиты Tailwind на этих переменных: bg-page, bg-surface, text-fg, text-hint, border-line, bg-brand… */
+@theme inline {
+  --color-page: var(--c-page);
+  --color-surface: var(--c-surface);
+  --color-header: var(--c-header);
+  --color-fg: var(--c-text);
+  --color-hint: var(--c-hint);
+  --color-link: var(--c-link);
+  --color-line: var(--c-separator);
+  --color-field: var(--c-field);
+  --color-field-strong: var(--c-field-strong);
+  --color-skeleton: var(--c-skeleton);
+  --color-overlay: var(--c-overlay);
+  --color-danger: var(--c-danger);
+  --color-tg-button: var(--c-button);
+  --color-tg-button-text: var(--c-button-text);
+  --color-brand: var(--brand);
+  --color-focus: var(--c-focus);
+  --color-brand-ink: var(--brand-ink);
+  --color-on-brand: var(--brand-contrast);
+  --color-ok-bg: var(--c-ok-bg);
+  --color-ok-text: var(--c-ok-text);
+  --color-warn-bg: var(--c-warn-bg);
+  --color-warn-text: var(--c-warn-text);
+  --color-neutral-bg: var(--c-neutral-bg);
+  --color-neutral-text: var(--c-neutral-text);
+  --font-display: var(--font-display-family);
+  --radius-card: var(--radius-card);
+}
+
+@layer base {
+  html {
+    background: var(--c-page);
+    color: var(--c-text);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--c-page);
+    color: var(--c-text);
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  /* лист снизу: нативный <dialog> */
+  dialog::backdrop {
+    background: var(--c-overlay);
+  }
+}
+
+/*
+ * Шапка (react/AppHeader): строка 56 px, логотип 44 px по центру (класс `app-header-logo` на логотипе).
+ * Telegram во весь экран (html.tg-fullscreen, ставит tg.ts): шапка начинается под строкой состояния, а её строка =
+ * полоса кнопок Telegram «Закрыть» / «⋯» (--tg-controls) — логотип стоит между ними, на одной линии.
+ * Вне слоёв, как и было в FoxCars: перекрывают утилиты Tailwind.
+ */
+.app-header {
+  padding-top: var(--safe-top);
+}
+.app-header-row {
+  height: 3.5rem;
+}
+.app-header-logo {
+  height: 44px;
+}
+html.tg-fullscreen .app-header-row {
+  height: max(44px, var(--tg-controls));
+}
+html.tg-fullscreen .app-header-logo {
+  height: min(44px, calc(max(44px, var(--tg-controls)) - 8px));
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(32px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

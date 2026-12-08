@@ -1,0 +1,33 @@
+# Репо будет ПУБЛИЧНЫМ (бесплатный GitHub Pages): данные клиентов и секреты сюда не попадают.
+
+# секреты — только в ~/.secrets/foxcars.env (вне репо) и в секретах Supabase
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+**/supabase/.temp/
+
+# выгрузки и фото клиентов (FoxCars и т.п.)
+apps/*/_import/
+apps/*/data/
+*.jsonl
+*.mp4
+*.dump
+*.sql.gz
+
+# Node / сборка
+node_modules/
+dist/
+dist-*/
+.vite/
+test-results/
+playwright-report/
+.lighthouse/
+coverage/
+*.log
+.DS_Store
+
+# Python-скрипты импорта
+.venv/
+__pycache__/

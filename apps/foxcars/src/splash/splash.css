@@ -1,0 +1,244 @@
+/*
+ * Заставка FoxCars. Встраивается прямо в index.html (vite/splash.ts) — видна с первого кадра, до JS и шрифтов.
+ * Тёмный фон, бледный круг (оранжевое кольцо, которое прорисовывалось, убрано 02.12 по итогам ревью), внутри — логотип
+ * «F⊙X — CARS —» (аватарка @fox_cars, тот же, что в шапке: src/logo/logo.ts) и подпись «CATALOG»
+ * (на языке интерфейса; на русском — «КАТАЛОГ»).
+ *
+ * Сценарий (от первого кадра):
+ *   0,15–1,05 с  колесо вкатывается слева (катится без проскальзывания) и встаёт на место «o»;
+ *   0,40–1,15 с  «F» и «X» рисуются контуром (за колесом), 0,95–1,30 с — заливаются «хромом», контур гаснет;
+ *   1,10–1,75 с  «CARS» поднимается, черты по бокам вытягиваются; 1,30–1,80 с — подпись «CATALOG»;
+ *   с 1,60 с     пока лоты грузятся — по кругу бежит огонёк.
+ * Уход — src/splash/splash.ts (данные пришли и прошло ≥ 1,7 с): круг расходится, фон гаснет, логотип
+ * перелетает на место логотипа в шапке (колесо по пути делает оборот, буквы перекрашиваются в цвета шапки)
+ * и подменяется им.
+ */
+/* Цвета логотипа (src/logo/logo.ts) — зарегистрированные свойства: тогда перелёт в шапку плавно перекрашивает
+   буквы в цвета шапки (в светлой теме — «тёмный хром»). Начальные значения — «светлый хром» заставки. */
+@property --fcl-c1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --fcl-c2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e3e6ea;
+}
+@property --fcl-c3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8e96a1;
+}
+@property --fcl-c4 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c9ced5;
+}
+@property --fcl-cars {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f1f3f6;
+}
+
+#fc-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* страховка: если JS не запустился, заставка уходит сама */
+  animation: fcs-gone 0.4s ease 12s forwards;
+}
+
+#fc-splash .fcs-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 90% at 50% 46%, #16243f 0%, #0b1324 50%, #04070e 100%);
+}
+
+#fc-splash .fcs-stage {
+  position: relative;
+  width: min(84vw, 52vh, 360px);
+  aspect-ratio: 1;
+}
+
+/* ── круг: бледная дорожка + огонёк, пока грузятся лоты ─────────────────── */
+#fc-splash .fcs-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 7px rgb(255 110 20 / 0.55));
+}
+#fc-splash .fcs-ring circle {
+  fill: none;
+}
+#fc-splash .fcs-track {
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 1.5;
+}
+#fc-splash .fcs-comet {
+  stroke: #ffe2b8;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 0.93;
+  opacity: 0;
+  animation:
+    fcs-show 0.35s ease 1.6s forwards,
+    fcs-orbit 1.15s linear 1.6s infinite;
+}
+
+/* ── логотип ────────────────────────────────────────────────────────────── */
+#fc-splash .fcs-logo {
+  position: absolute;
+  left: 15%;
+  top: 28%;
+  width: 70%;
+  height: auto;
+  overflow: visible; /* колесо въезжает из-за края */
+  transform-origin: 0 0; /* для перелёта в шапку (splash.ts) */
+}
+/* колесо: сдвиг 520 ед. и поворот 520 / 62 рад ≈ 480° — катится без проскальзывания */
+#fc-splash .fcl-roll {
+  animation: fcs-roll 0.9s cubic-bezier(0.2, 0.75, 0.3, 1) 0.15s both;
+}
+#fc-splash .fcl-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fcs-roll-spin 0.9s cubic-bezier(0.2, 0.75, 0.3, 1) 0.15s both;
+}
+#fc-splash .fcs-o {
+  fill: none;
+  stroke: #e9ecef;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fcs-draw 0.75s cubic-bezier(0.45, 0, 0.2, 1) calc(0.4s + var(--i) * 0.12s) forwards;
+}
+#fc-splash .fcl-outline {
+  animation: fcs-hide 0.3s ease 1.2s forwards;
+}
+#fc-splash .fcl-fox {
+  opacity: 0;
+  animation: fcs-show 0.35s ease 0.95s forwards;
+}
+#fc-splash .fcl-cars {
+  opacity: 0;
+  animation: fcs-rise 0.5s ease 1.1s both;
+}
+#fc-splash .fcl-line {
+  transform-box: fill-box;
+  transform: scaleX(0);
+  animation: fcs-grow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 1.2s forwards;
+}
+#fc-splash .fcl-line:first-child {
+  transform-origin: 100% 50%;
+}
+#fc-splash .fcl-line:last-child {
+  transform-origin: 0 50%;
+}
+
+/* ── подпись «CATALOG» ──────────────────────────────────────────────────── */
+#fc-splash .fcs-sub {
+  position: absolute;
+  left: 30%;
+  top: 69%;
+  width: 40%;
+  height: auto;
+  fill: #8a95a6;
+  opacity: 0;
+  animation: fcs-rise 0.5s ease 1.3s forwards;
+}
+
+/* пока логотип летит в шапку — настоящий логотип спрятан (иначе два логотипа) */
+.fc-splash-fly [data-brand-logo] {
+  opacity: 0;
+}
+
+@keyframes fcs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fcs-orbit {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes fcs-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fcs-hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fcs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fcs-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes fcs-roll {
+  from {
+    transform: translateX(-520px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fcs-roll-spin {
+  from {
+    transform: rotate(-480deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fcs-gone {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* без анимаций: всё сразу нарисовано, огонька нет; уходит коротким затуханием */
+@media (prefers-reduced-motion: reduce) {
+  #fc-splash .fcl-outline,
+  #fc-splash .fcs-comet {
+    display: none;
+  }
+  #fc-splash .fcl-fox,
+  #fc-splash .fcl-cars,
+  #fc-splash .fcs-sub {
+    animation: none;
+    opacity: 1;
+  }
+  #fc-splash .fcl-roll,
+  #fc-splash .fcl-spin,
+  #fc-splash .fcl-line {
+    animation: none;
+    transform: none;
+  }
+}

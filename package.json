@@ -1,0 +1,36 @@
+{
+  "name": "catalog-kit",
+  "private": true,
+  "type": "module",
+  "description": "Telegram Mini App catalog kit: shared core (packages/core) + apps (apps/*)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @catalog-kit/foxcars",
+    "build": "npm run build -w @catalog-kit/foxcars",
+    "build:local": "npm run build:local -w @catalog-kit/foxcars",
+    "preview": "npm run preview -w @catalog-kit/foxcars",
+    "preview:local": "npm run preview:local -w @catalog-kit/foxcars",
+    "test:e2e": "npm run test:e2e -w @catalog-kit/foxcars",
+    "gen:schema": "npm run gen:schema -w @catalog-kit/foxcars",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
