@@ -21,6 +21,14 @@ export default defineConfig({
           include: ['src/**/*.test.ts', 'vite/**/*.test.ts', 'scripts/**/*.test.ts', 'supabase/functions/**/*.test.ts'],
         },
       },
+      {
+        test: {
+          name: 'tbilisi',
+          root: './apps/tbilisi',
+          environment: 'node',
+          include: ['src/**/*.test.ts', 'vite/**/*.test.ts', 'scripts/**/*.test.ts', 'supabase/functions/**/*.test.ts'],
+        },
+      },
     ],
   },
 });

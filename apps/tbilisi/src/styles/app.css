@@ -1,0 +1,485 @@
+@import 'tailwindcss' source(none);
+@import '@catalog-kit/core/theme.css';
+
+/* Где Tailwind ищет классы: код приложения, ядро и index.html (выгрузку _import не сканируем) */
+@source '../';
+@source '../../index.html';
+@source '../../../../packages/core/src';
+
+/* Тёмная тема — по data-theme на <html> (ставят index.html и src/theme.ts: Telegram colorScheme / prefers-color-scheme) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Грузинский шрифт — Noto Sans Georgian, свой хостинг (@fontsource), только грузинские буквы (unicode-range): на страницах
+ * EN / RU файл не скачивается вовсе. Латиница и кириллица — системный шрифт. Начертания — только используемые:
+ * 400 текст, 500 чипы/характеристики, 600 кнопки/счётчик, 700 заголовок/цена.
+ */
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-400-normal.woff2') format('woff2');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-500-normal.woff2') format('woff2');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-600-normal.woff2') format('woff2');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-700-normal.woff2') format('woff2');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+
+/*
+ * Токены макета (_import/mockups/mockups.css: .ta — светлая A, .tb — тёмная B) → переменные ядра (--c-*, --brand*)
+ * + свои. Один акцент везде — терракота #A25A3B с белым текстом; мелкий текст акцентом — --brand-ink (на тёмном —
+ * светлее, #C68062). themeParams Telegram не применяются (src/theme.ts) — акцент и фон не перекрашиваются.
+ */
+:root {
+  --c-page: #faf6f1;
+  --c-surface: #ffffff;
+  --c-header: #faf6f1;
+  --c-text: #2b2420;
+  --c-hint: #6b5d53;
+  --c-link: #8a4a2e;
+  --c-button: #a25a3b;
+  --c-button-text: #ffffff;
+  --c-separator: #ece2d7;
+  --c-danger: #b3261e;
+  --c-field: #ffffff;
+  --c-field-strong: #f3ece4;
+  --c-skeleton: #efe6dc;
+  --c-overlay: rgb(33 22 15 / 0.5);
+
+  --brand: #a25a3b;
+  --brand-ink: #8a4a2e;
+  --brand-contrast: #ffffff;
+  --c-focus: #a25a3b;
+
+  /* свои (макет) */
+  --t-surface-2: #f3ece4;
+  --t-line-2: #dccdbe;
+  --t-text-3: #7a6a5f;
+  --t-accent-soft: #f6e9e1;
+  --t-sky: #3f6f94;
+  --t-sky-soft: #e6eff6;
+  --t-chip: #ffffff;
+  --t-chip-line: #e2d5c7;
+  --t-input-line: #e2d5c7;
+  --t-vt: #2b2420;
+  --t-vt-on: #ffffff;
+  --t-vt-text: #ffffff;
+  --t-vt-on-text: #2b2420;
+  --t-pb: rgb(255 255 255 / 0.95);
+  --t-pb-fee: #8a4a2e;
+  --t-pb-reno: #3f6f94;
+  --t-sw-off: #e4dbd1;
+  --t-hbar: #e6cbbd;
+  --t-focus-ring: rgb(162 90 59 / 0.16);
+  --t-wa: #1e8a4c;
+  --t-bar: #ffffff;
+  --t-sheet: #ffffff;
+  --t-cur-on: #ffffff;
+
+  --r-card: 22px;
+  --r-chip: 20px;
+  --r-in: 16px;
+  --r-btn: 16px;
+  --r-tile: 16px;
+  --r-photo: 22px;
+  --r-pill: 13px;
+  --radius-card: var(--r-card);
+
+  --sh-card: 0 1px 2px rgb(60 40 28 / 0.06), 0 8px 24px rgb(60 40 28 / 0.08);
+  --sh-float: 0 1px 3px rgb(60 40 28 / 0.1), 0 8px 24px rgb(60 40 28 / 0.16);
+
+  --font-ui: 'Noto Sans Georgian', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-page: #0e0e10;
+  --c-surface: #18181b;
+  --c-header: #0e0e10;
+  --c-text: #f4f1ec;
+  --c-hint: #aba59d;
+  --c-link: #c68062;
+  --c-button: #a25a3b;
+  --c-button-text: #ffffff;
+  --c-separator: #2a2a2f;
+  --c-danger: #f2a49b;
+  --c-field: #222226;
+  --c-field-strong: #2c2c31;
+  --c-skeleton: #222226;
+  --c-overlay: rgb(0 0 0 / 0.64);
+
+  --brand-ink: #c68062;
+
+  --t-surface-2: #222226;
+  --t-line-2: #3a3a41;
+  --t-text-3: #8e8981;
+  --t-accent-soft: #2a1c16;
+  --t-sky: #8db5d6;
+  --t-sky-soft: #18232e;
+  --t-chip: #18181b;
+  --t-chip-line: #34343a;
+  --t-input-line: #3a3a41;
+  --t-vt: #232327;
+  --t-vt-on: #a25a3b;
+  --t-vt-text: #f4f1ec;
+  --t-vt-on-text: #ffffff;
+  --t-pb: rgb(14 14 16 / 0.8);
+  --t-pb-fee: #f4f1ec;
+  --t-pb-reno: #f4f1ec;
+  --t-sw-off: #3a3a41;
+  --t-hbar: #5c3b2d;
+  --t-focus-ring: rgb(162 90 59 / 0.3);
+  --t-wa: #4cc27a;
+  --t-bar: #141416;
+  --t-sheet: #18181b;
+  --t-cur-on: #3a3a41;
+
+  --r-card: 14px;
+  --r-chip: 10px;
+  --r-in: 12px;
+  --r-btn: 12px;
+  --r-tile: 12px;
+  --r-photo: 14px;
+  --r-pill: 8px;
+
+  --sh-card: none;
+  --sh-float: 0 2px 6px rgb(0 0 0 / 0.45), 0 10px 28px rgb(0 0 0 / 0.45);
+}
+
+/* Утилиты Tailwind на своих токенах: bg-surface-2, text-fg-3, bg-accent-soft, rounded-chip, shadow-float… */
+@theme inline {
+  --color-surface-2: var(--t-surface-2);
+  --color-line-2: var(--t-line-2);
+  --color-fg-3: var(--t-text-3);
+  --color-accent-soft: var(--t-accent-soft);
+  --color-sky: var(--t-sky);
+  --color-sky-soft: var(--t-sky-soft);
+  --color-chip: var(--t-chip);
+  --color-chip-line: var(--t-chip-line);
+  --color-input-line: var(--t-input-line);
+  --color-vt: var(--t-vt);
+  --color-vt-on: var(--t-vt-on);
+  --color-vt-text: var(--t-vt-text);
+  --color-vt-on-text: var(--t-vt-on-text);
+  --color-pb: var(--t-pb);
+  --color-pb-fee: var(--t-pb-fee);
+  --color-pb-reno: var(--t-pb-reno);
+  --color-sw-off: var(--t-sw-off);
+  --color-hbar: var(--t-hbar);
+  --color-wa: var(--t-wa);
+  --color-bar: var(--t-bar);
+  --color-sheet: var(--t-sheet);
+  --color-cur-on: var(--t-cur-on);
+  --color-focus-ring: var(--t-focus-ring);
+  --radius-chip: var(--r-chip);
+  --radius-in: var(--r-in);
+  --radius-btn: var(--r-btn);
+  --radius-tile: var(--r-tile);
+  --radius-photo: var(--r-photo);
+  --radius-pill: var(--r-pill);
+  --shadow-card: var(--sh-card);
+  --shadow-float: var(--sh-float);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-ui);
+  }
+
+  /*
+   * Грузинский: буквы мхедрули выше латиницы — у Noto Sans Georgian строке нужно ≥ 1.4 высоты кегля, иначе
+   * обрезка в элементах с overflow:hidden (truncate) и наезд строк. Все text-* Tailwind берут высоту строки из
+   * --tw-leading: для ka — 1.5 (явный leading-* на элементе по-прежнему главнее — слой utilities позже base).
+   * Макет: `.lang-ka .h1 { line-height: 36px }` при 26px.
+   */
+  :root:lang(ka) body {
+    line-height: 1.55;
+  }
+  :root:lang(ka) *,
+  :root:lang(ka) *::placeholder {
+    --tw-leading: 1.5;
+  }
+}
+
+/* Шапка ядра — без нижней границы: в макете строка шапки — полоса кнопок Telegram над страницей того же цвета */
+.app-header {
+  border-bottom-color: transparent;
+}
+
+/*
+ * Поле поиска ядра (SearchInput) — по макету: высота 48, фон surface, рамка line2 (#E2D5C7 в A), скругление r-in, кольцо
+ * фокуса акцентом. Классы поля в ядре фиксированы — перекрываем вне слоёв (сильнее утилит).
+ */
+.search-field input {
+  height: 48px;
+  border-radius: var(--r-in);
+  background: var(--c-surface);
+  border-color: var(--t-input-line);
+}
+.search-field input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--t-focus-ring);
+}
+.search-field input::placeholder {
+  color: var(--t-text-3);
+}
+
+/*
+ * Галерея на странице квартиры (телефон): сверху её накрывает лист деталей (-24 px), поэтому счётчик «1 / 8» — выше и
+ * слева, как в макете, а точки не нужны (счётчик есть). Разметка — core/react/Gallery.tsx.
+ */
+@media (width < 64rem) {
+  .listing-hero [data-testid='gallery-counter'] {
+    bottom: 36px;
+    left: 16px;
+    right: auto;
+  }
+  .listing-hero section > div > div[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/*
+ * Двойной ползунок цены: два <input type="range"> друг на друге. Дорожка рисуется отдельно (PriceRange.tsx), у полей —
+ * только «пальцы»: поле прозрачно для касаний, кроме самого пальца.
+ */
+.dual-range input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.dual-range input[type='range']::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+.dual-range input[type='range']::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+.dual-range input[type='range']::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid var(--brand);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  cursor: grab;
+}
+.dual-range input[type='range']::-moz-range-thumb {
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid var(--brand);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  cursor: grab;
+}
+.dual-range input[type='range']:focus-visible {
+  outline: none;
+}
+.dual-range input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--t-focus-ring), 0 2px 6px rgb(0 0 0 / 0.18);
+}
+.dual-range input[type='range']:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--t-focus-ring), 0 2px 6px rgb(0 0 0 / 0.18);
+}
+
+/* Поля заявки и «от — до» — по макету: рамка line2, фон surface (в тёмной — surface2), фокус акцентом с кольцом */
+.t-input {
+  border: 1px solid var(--t-input-line);
+  background: var(--c-surface);
+  border-radius: var(--r-in);
+}
+:root[data-theme='dark'] .t-input {
+  background: var(--t-surface-2);
+}
+.t-input:focus,
+.t-input:focus-within {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--t-focus-ring);
+}
+.t-input[aria-invalid='true'] {
+  border-color: var(--c-danger);
+}
+
+/*
+ * Карта (features/map, макет A2 / B2: _import/mockups/mockups.css — .pin / .cluster / .approx). Метки — HTML-кнопки
+ * внутри маркеров MapLibre (markers.ts); фон под картой, пока нет тайлов, — цвет земли подложки (map-style.ts).
+ */
+:root {
+  --map-bg: #f1ebe2;
+  --map-cluster-bg: #2b2420;
+  --map-cluster-text: #ffffff;
+  --map-cluster-ring: rgb(255 255 255 / 0.92);
+  --map-pin-on-ring: rgb(162 90 59 / 0.22);
+  --map-pin-shadow: 0 1px 3px rgb(40 25 15 / 0.2), 0 4px 12px rgb(40 25 15 / 0.12);
+}
+:root[data-theme='dark'] {
+  --map-bg: #131518;
+  --map-cluster-bg: #f4f1ec;
+  --map-cluster-text: #0e0e10;
+  --map-cluster-ring: rgb(244 241 236 / 0.16);
+  --map-pin-on-ring: rgb(162 90 59 / 0.32);
+  --map-pin-shadow: 0 4px 12px rgb(0 0 0 / 0.55);
+}
+
+.catalog-map {
+  background: var(--map-bg);
+  font-family: var(--font-ui);
+}
+
+.map-pin,
+.map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.map-pin:active,
+.map-cluster:active {
+  transform: scale(0.96);
+}
+.map-pin:focus-visible,
+.map-cluster:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.map-pin {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 16px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: var(--map-pin-shadow);
+}
+:root[data-theme='dark'] .map-pin {
+  background: #26262b;
+  border: 1px solid #3e3e45;
+  border-radius: 10px;
+}
+/* примерный адрес: пунктир акцентом (как круг под ним) */
+.map-pin.is-approx,
+:root[data-theme='dark'] .map-pin.is-approx {
+  background: var(--c-surface);
+  color: var(--brand-ink);
+  border: 1.5px dashed var(--brand);
+}
+.map-pin.is-approx {
+  box-shadow: none;
+}
+/* выбранная квартира */
+.map-pin.is-on,
+:root[data-theme='dark'] .map-pin.is-on {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 15px;
+  border: none;
+  box-shadow: 0 0 0 5px var(--map-pin-on-ring), 0 6px 16px rgb(0 0 0 / 0.22);
+}
+.map-pin.is-on {
+  border-radius: 18px;
+}
+:root[data-theme='dark'] .map-pin.is-on {
+  border-radius: 12px;
+}
+
+.map-cluster {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--map-cluster-bg);
+  color: var(--map-cluster-text);
+  font-size: 16px;
+  box-shadow: 0 0 0 6px var(--map-cluster-ring), 0 6px 16px rgb(0 0 0 / 0.2);
+}
+/* неразделимый кластер, чьи квартиры сейчас в карточках снизу */
+.map-cluster.is-on {
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow: 0 0 0 6px var(--map-pin-on-ring), 0 6px 16px rgb(0 0 0 / 0.22);
+}
+
+/* Мини-карта на странице квартиры: точный адрес — точка акцентом (макет A4: .mm-pin / .mm-dot) */
+.map-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--map-pin-on-ring);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.map-dot::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--brand);
+  border: 2px solid #ffffff;
+}
+
+/*
+ * Подпись источников (MapLibre, справа внизу) — над нижней панелью карты («Список / Карта», карточка): её высоту
+ * ставит MapView в --map-bottom-inset. В тёмной теме — тёмный фон, иначе белое пятно на карте.
+ */
+.catalog-map .maplibregl-ctrl-bottom-right {
+  bottom: var(--map-bottom-inset, 0px);
+  transition: bottom 160ms ease-out;
+}
+:root[data-theme='dark'] .maplibregl-ctrl-attrib,
+:root[data-theme='dark'] .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: rgb(24 24 27 / 0.85);
+  color: var(--c-hint);
+}
+:root[data-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: var(--c-hint);
+}
+:root[data-theme='dark'] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}

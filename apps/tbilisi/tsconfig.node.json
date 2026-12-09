@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../node_modules/.tmp/tbilisi-node.tsbuildinfo",
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "vite", "scripts", "supabase/functions", "src/data/supabase-config.ts", "src/i18n/en.ts", "src/i18n/ru.ts", "src/i18n/ka.ts", "src/i18n/dict.ts"]
+}

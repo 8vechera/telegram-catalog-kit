@@ -75,6 +75,26 @@ export interface TgHapticFeedback {
   selectionChanged(): void;
 }
 
+/** Bot API 8.0+: данные геопозиции (точность и прочее — null, если устройство не знает). */
+export interface TgLocationData {
+  latitude: number;
+  longitude: number;
+  horizontal_accuracy?: number | null;
+}
+
+/** Bot API 8.0+: доступ к геопозиции через Telegram (спрашивает сам Telegram, разрешение — на бота). */
+export interface TgLocationManager {
+  isInited: boolean;
+  isLocationAvailable: boolean;
+  isAccessRequested: boolean;
+  isAccessGranted: boolean;
+  init(callback?: () => void): TgLocationManager;
+  /** callback(null) — доступа нет (человек отказал или отключил). */
+  getLocation(callback: (data: TgLocationData | null) => void): TgLocationManager;
+  /** Экран доступа бота к геопозиции; только в ответ на действие человека. */
+  openSettings(): TgLocationManager;
+}
+
 export interface TgInitDataUnsafe {
   start_param?: string;
   user?: { id: number; first_name?: string; username?: string; language_code?: string };
@@ -104,6 +124,8 @@ export interface TelegramWebApp {
   BackButton: TgBackButton;
   MainButton: TgMainButton;
   HapticFeedback?: TgHapticFeedback;
+  /** Bot API 8.0+. */
+  LocationManager?: TgLocationManager;
   ready(): void;
   expand(): void;
   close(): void;
@@ -637,6 +659,91 @@ export const haptic = {
       });
   },
 };
+
+/* ------------------------------------------------------------------------------------------------
+ * Геопозиция через Telegram (Bot API 8.0+, LocationManager)
+ * В WebView Telegram navigator.geolocation работает не во всех клиентах; LocationManager спрашивает доступ сам
+ * Telegram (одно разрешение на бота). Вне Telegram и в старых клиентах — 'unsupported': пусть приложение
+ * спросит браузер (navigator.geolocation).
+ * --------------------------------------------------------------------------------------------- */
+
+export type TgLocationResult =
+  | { status: 'ok'; lat: number; lng: number; accuracyM: number | null }
+  /** Человек не дал доступ (или выключил): повторный запрос молча вернёт то же — нужен openTelegramLocationSettings(). */
+  | { status: 'denied' }
+  /** На устройстве нет геолокации или Telegram не ответил. */
+  | { status: 'unavailable' }
+  /** Не Telegram или клиент старше 8.0. */
+  | { status: 'unsupported' };
+
+function locationManager(): TgLocationManager | null {
+  return tgAtLeast('8.0')?.LocationManager ?? null;
+}
+
+function initLocationManager(lm: TgLocationManager, timeoutMs: number): Promise<boolean> {
+  if (lm.isInited) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      resolve(false);
+    }, timeoutMs);
+    try {
+      lm.init(() => {
+        clearTimeout(timer);
+        resolve(true);
+      });
+    } catch {
+      clearTimeout(timer);
+      resolve(false);
+    }
+  });
+}
+
+/**
+ * Где человек сейчас — через Telegram. Первый раз Telegram сам показывает запрос доступа: пока человек думает, не
+ * торопим (2 минуты); когда доступ уже спрошен — ответ должен прийти за `timeoutMs`.
+ */
+export async function requestTelegramLocation(timeoutMs = 15_000): Promise<TgLocationResult> {
+  const lm = locationManager();
+  if (!lm) return { status: 'unsupported' };
+  if (!(await initLocationManager(lm, timeoutMs)) || !lm.isLocationAvailable) return { status: 'unavailable' };
+  const wait = lm.isAccessRequested ? timeoutMs : 120_000;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      resolve({ status: 'unavailable' });
+    }, wait);
+    try {
+      lm.getLocation((data) => {
+        clearTimeout(timer);
+        if (data && Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) {
+          resolve({ status: 'ok', lat: data.latitude, lng: data.longitude, accuracyM: data.horizontal_accuracy ?? null });
+        } else {
+          resolve({ status: 'denied' });
+        }
+      });
+    } catch {
+      clearTimeout(timer);
+      resolve({ status: 'unavailable' });
+    }
+  });
+}
+
+/** Доступ уже спрашивали, и человек отказал: getLocation молча вернёт null — поможет только экран настроек. */
+export function isTelegramLocationDenied(): boolean {
+  const lm = locationManager();
+  return lm !== null && lm.isInited && lm.isAccessRequested && !lm.isAccessGranted;
+}
+
+/** Открыть экран доступа бота к геопозиции. Вызывать прямо в обработчике нажатия — иначе Telegram откажет. */
+export function openTelegramLocationSettings(): boolean {
+  const lm = locationManager();
+  if (!lm?.isInited) return false;
+  try {
+    lm.openSettings();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Ссылка «Поделиться» через Telegram: t.me/share/url?url=…&text=… */
 export function buildShareUrl(url: string, text?: string): string {

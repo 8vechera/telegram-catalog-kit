@@ -1,0 +1,37 @@
+{
+  "name": "@catalog-kit/tbilisi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Тбилиси: каталог квартир в долгосрочную аренду — Telegram Mini App + сайт (EN / RU / KA, USD + GEL)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "deploy:demo": "node scripts/deploy-demo.ts",
+    "deploy:bot": "node scripts/deploy-bot.ts"
+  },
+  "dependencies": {
+    "@catalog-kit/core": "*",
+    "@fontsource/noto-sans-georgian": "5.3.2",
+    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-router": "1.170.46",
+    "i18next": "27.2.10",
+    "lucide-react": "1.84.0",
+    "maplibre-gl": "6.21.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.0"
+  }
+}

@@ -12,14 +12,18 @@ import {
   initTelegram,
   isInTelegram,
   isTelegramLaunchHash,
+  isTelegramLocationDenied,
   lockVerticalSwipes,
   mainButton,
   normalizeTelegramUsername,
   openTelegramLink,
+  openTelegramLocationSettings,
   parseStartParam,
+  requestTelegramLocation,
   setVerticalSwipes,
   themeParamsToCssVars,
   type TelegramWebApp,
+  type TgLocationData,
 } from './tg';
 
 describe('parseStartParam', () => {
@@ -267,5 +271,87 @@ describe('manager links', () => {
     expect(buildDirectMessageUrl('demo_manager', 'Привет & $9 900\nVIN')).toBe(
       'https://t.me/demo_manager?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%20%26%20%249%20900%0AVIN',
     );
+  });
+});
+
+describe('геопозиция через Telegram (LocationManager, Bot API 8.0+)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** Поддельный LocationManager: `grant` — что ответит getLocation (null — отказ). */
+  function stubLocation(version: string, opts: { available?: boolean; requested?: boolean; grant?: TgLocationData | null } = {}) {
+    const lm = {
+      isInited: false,
+      isLocationAvailable: false,
+      isAccessRequested: opts.requested ?? false,
+      isAccessGranted: false,
+      init: vi.fn((cb?: () => void) => {
+        lm.isInited = true;
+        lm.isLocationAvailable = opts.available ?? true;
+        cb?.();
+        return lm;
+      }),
+      getLocation: vi.fn((cb: (d: TgLocationData | null) => void) => {
+        lm.isAccessRequested = true;
+        const data = opts.grant === undefined ? null : opts.grant;
+        lm.isAccessGranted = data !== null;
+        cb(data);
+        return lm;
+      }),
+      openSettings: vi.fn(() => lm),
+    };
+    const wa = {
+      initData: 'query_id=1&hash=abc',
+      initDataUnsafe: {},
+      isVersionAtLeast: (v: string) => Number(version) >= Number(v),
+      LocationManager: lm,
+    };
+    vi.stubGlobal('window', { Telegram: { WebApp: wa }, location: { search: '', hash: '' } });
+    return lm;
+  }
+
+  it('вне Telegram и в клиенте старше 8.0 — unsupported (приложение спросит браузер)', async () => {
+    expect(await requestTelegramLocation()).toEqual({ status: 'unsupported' });
+    stubLocation('7.10');
+    expect(await requestTelegramLocation()).toEqual({ status: 'unsupported' });
+    expect(openTelegramLocationSettings()).toBe(false);
+  });
+
+  it('доступ дан — координаты и точность', async () => {
+    const lm = stubLocation('8.0', { grant: { latitude: 41.72, longitude: 44.78, horizontal_accuracy: 25 } });
+    expect(await requestTelegramLocation()).toEqual({ status: 'ok', lat: 41.72, lng: 44.78, accuracyM: 25 });
+    expect(lm.init).toHaveBeenCalledTimes(1);
+    expect(isTelegramLocationDenied()).toBe(false);
+    await requestTelegramLocation();
+    expect(lm.init).toHaveBeenCalledTimes(1); // второй раз не инициализируем
+  });
+
+  it('отказ — denied; дальше — экран настроек по нажатию', async () => {
+    const lm = stubLocation('8.0', { grant: null });
+    expect(isTelegramLocationDenied()).toBe(false); // ещё не спрашивали
+    expect(await requestTelegramLocation()).toEqual({ status: 'denied' });
+    expect(isTelegramLocationDenied()).toBe(true);
+    expect(openTelegramLocationSettings()).toBe(true);
+    expect(lm.openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('на устройстве нет геолокации — unavailable, getLocation не зовём', async () => {
+    const lm = stubLocation('8.0', { available: false });
+    expect(await requestTelegramLocation()).toEqual({ status: 'unavailable' });
+    expect(lm.getLocation).not.toHaveBeenCalled();
+  });
+
+  it('Telegram молчит — unavailable по таймауту (доступ уже спрашивали)', async () => {
+    vi.useFakeTimers();
+    try {
+      const lm = stubLocation('8.0', { requested: true });
+      lm.getLocation.mockImplementation(() => lm); // ответа нет
+      const pending = requestTelegramLocation(1000);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await pending).toEqual({ status: 'unavailable' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
